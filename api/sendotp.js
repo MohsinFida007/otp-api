@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 
-let otpStore = {}; // simple in-memory store
+let otpStore = global.otpStore || {}; // use global to persist across hot reloads
+global.otpStore = otpStore;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -13,7 +14,7 @@ export default async function handler(req, res) {
   }
 
   // Generate 6 digit OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otp = Math.floor(1000 + Math.random() * 900000).toString();
 
   // Save OTP with expiry (30 seconds)
   otpStore[email] = {
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
-      user: process.env.EMAIL_USER, // set in Vercel env vars
+      user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
     },
   });

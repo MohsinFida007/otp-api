@@ -1,4 +1,5 @@
-let otpStore = {}; // must be same global, Vercel cold start may reset this (for production use DB)
+let otpStore = global.otpStore || {};
+global.otpStore = otpStore;
 
 export default function handler(req, res) {
   if (req.method !== "POST") {
@@ -23,7 +24,7 @@ export default function handler(req, res) {
     return res.status(400).json({ error: "Invalid OTP" });
   }
 
-  // OTP is correct
+  // OTP is correct → clear it
   delete otpStore[email];
   return res.status(200).json({ message: "OTP verified successfully" });
 }
